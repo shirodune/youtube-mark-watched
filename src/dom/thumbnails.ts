@@ -3,8 +3,12 @@ import { extractVideoId } from '../page/pageScope';
 
 export const DECORATED_ATTR = 'data-ymw';
 
+/**
+ * B1: YouTube's thumbnail component (or legacy yt-image), or any link inside the inline preview. Not a bare
+ * <img>: description links carry a tiny YouTube icon and chapter entries a plain image.
+ */
 function isThumbnailAnchor(a: Element): boolean {
-  return !!a.querySelector('yt-thumbnail-view-model, img, yt-image');
+  return !!a.closest('ytd-video-preview') || !!a.querySelector('yt-thumbnail-view-model, yt-image');
 }
 
 function isInsideAd(a: Element): boolean {

@@ -26,7 +26,11 @@ local database.
 ## 3. Behaviour (acceptance criteria)
 
 **Button**
-- **B1** Every link to `/watch?v=<id>` that contains a thumbnail image gets one button, placed inside the
+- **B1** Every link to `/watch?v=<id>` that is a video thumbnail gets one button. A thumbnail is a link that
+  contains YouTube's thumbnail component (`yt-thumbnail-view-model`, or legacy `yt-image`), or a link inside
+  the inline preview (`ytd-video-preview`, which holds a player and plain `<img>`s). A bare `<img>` is not
+  enough: description links to other videos carry a 14×10 YouTube icon `<img>`, and chapter entries carry a
+  plain `<img>`; neither is a thumbnail. The button is placed inside the
   `<a>` (its top-left corner is the thumbnail's; moving the button out to the parent broke sizing and
   placement). One button per link; if a YouTube re-render
   drops it, the next scan puts it back. When SPA navigation leaves the scope (e.g. to search), injected
@@ -45,7 +49,8 @@ local database.
   `<script>` every 250ms; rescanning for that is wasted work), or when an undecorated link's `href` becomes
   a watch URL without any node being added.
 - **B4** No button on ad cards (an outer `ytd-rich-item-renderer` or `yt-lockup-view-model` containing
-  `ad-badge-view-model`), on links that aren't thumbnails (e.g. titles), or on a playlist's header cover
+  `ad-badge-view-model`), on links that aren't thumbnails (titles, description links, chapters), or on a
+  playlist's header cover
   (`ytd-playlist-header-renderer`: it links to the first video but stands for the whole playlist).
 
 **Click**

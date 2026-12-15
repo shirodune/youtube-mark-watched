@@ -64,9 +64,27 @@ describe('findThumbnailAnchors', () => {
     expect(findThumbnailAnchors(root)).toHaveLength(1);
   });
 
-  it('also matches legacy thumbnails (img inside anchor)', () => {
-    const root = lockup(`<a href="/watch?v=DDD"><img src="x"></a>`);
+  it('also matches legacy thumbnails (yt-image inside anchor)', () => {
+    const root = lockup(`<a href="/watch?v=DDD"><yt-image><img src="x"></yt-image></a>`);
     expect(findThumbnailAnchors(root)).toHaveLength(1);
+  });
+
+  it('matches the inline preview link, which only holds a player and plain images (B2)', () => {
+    const root = lockup(
+      `<ytd-video-preview><a href="/watch?v=PPP"><div><img src="x"></div></a></ytd-video-preview>`,
+    );
+    expect(findThumbnailAnchors(root)).toHaveLength(1);
+  });
+
+  it('skips description links with a tiny icon and chapter entries (B1, B4)', () => {
+    const root = lockup(`
+      <ytd-text-inline-expander>
+        <a href="/watch?v=DESC"><span><img class="ytAttributedStringImageElement"></span> • Another video</a>
+      </ytd-text-inline-expander>
+      <ytd-macro-markers-list-item-renderer>
+        <a href="/watch?v=SAME&t=60s"><yt-img-shadow><img></yt-img-shadow><h3>Chapter</h3></a>
+      </ytd-macro-markers-list-item-renderer>`);
+    expect(findThumbnailAnchors(root)).toHaveLength(0);
   });
 });
 
